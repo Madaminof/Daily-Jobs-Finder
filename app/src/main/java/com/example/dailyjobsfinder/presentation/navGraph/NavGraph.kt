@@ -4,8 +4,14 @@ import androidx.compose.runtime.Composable
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
+import com.example.dailyjobsfinder.presentation.HomeScreen.EmployerHomescreen.Candidates.CandidatesScreen
 import com.example.dailyjobsfinder.presentation.HomeScreen.EmployerHomescreen.EmployerHomeScreen
+import com.example.dailyjobsfinder.presentation.HomeScreen.EmployerHomescreen.Jobs.AddJobScreen
+import com.example.dailyjobsfinder.presentation.HomeScreen.EmployerHomescreen.Jobs.JobsListScreen
+import com.example.dailyjobsfinder.presentation.HomeScreen.EmployerHomescreen.Profile.EmployerProfileViewModel
 import com.example.dailyjobsfinder.presentation.HomeScreen.WorkerHomescreen.WorkerHomeScreen
+import com.example.dailyjobsfinder.presentation.HomeScreen.WorkerHomescreen.WorkerViewmodel.WorkerViewmodel
+import com.example.dailyjobsfinder.presentation.JobPostViewmodel.JobManagementViewModel
 import com.example.dailyjobsfinder.presentation.authScreens.AuthViewmodel.AuthViewModel
 import com.example.dailyjobsfinder.presentation.authScreens.LoginScreen.LoginScreen
 import com.example.dailyjobsfinder.presentation.authScreens.RegisterScreens.SignUpScreen
@@ -20,10 +26,23 @@ sealed class Screen(val route: String) {
     object SignUp : Screen("signup")
     object WorkerHome : Screen("worker_home")
     object EmployerHome : Screen("employer_home")
+    object AddPost : Screen("addpost")
+    object JoblistScreen : Screen("joblist")
+    object EditJob : Screen("edit_job/{jobId}") {
+        fun createRoute(jobId: String) = "edit_job/$jobId"
+    }
+    object Nomzodlar : Screen("nomzodlar")
+    object editProfile: Screen("edit")
 }
 
 @Composable
-fun NavGraph(navController: NavHostController, viewModel: AuthViewModel) {
+fun NavGraph(
+    navController: NavHostController,
+    authViewModel: AuthViewModel,
+    jobManagementViewModel: JobManagementViewModel,
+    workerViewmodel: WorkerViewmodel,
+    profileViewModel: EmployerProfileViewModel
+) {
 
     val startDestination = Screen.Splash.route
 
@@ -31,7 +50,7 @@ fun NavGraph(navController: NavHostController, viewModel: AuthViewModel) {
 
         composable(Screen.Splash.route) {
             SplashScreen(
-                viewModel = viewModel,
+                viewModel = authViewModel,
                 onNavigate = { route ->
                     navController.navigate(route) {
                         popUpTo(Screen.Splash.route) { inclusive = true }
@@ -50,7 +69,7 @@ fun NavGraph(navController: NavHostController, viewModel: AuthViewModel) {
         }
         composable(Screen.Login.route) {
             LoginScreen(
-                viewModel = viewModel,
+                viewModel = authViewModel,
                 onLoginSuccess = { role ->
                     val homeRoute = if(role == "worker") Screen.WorkerHome.route else Screen.EmployerHome.route
                     navController.navigate(homeRoute) {
@@ -62,7 +81,7 @@ fun NavGraph(navController: NavHostController, viewModel: AuthViewModel) {
         }
         composable(Screen.SignUp.route) {
             SignUpScreen(
-                viewModel = viewModel,
+                viewModel = authViewModel,
                 onSignUpSuccess = { role ->
                     val homeRoute = if(role == "worker") Screen.WorkerHome.route else Screen.EmployerHome.route
                     navController.navigate(homeRoute) {
@@ -74,25 +93,51 @@ fun NavGraph(navController: NavHostController, viewModel: AuthViewModel) {
         }
         composable(Screen.WorkerHome.route) {
             WorkerHomeScreen(
-                viewModel = viewModel,
                 onLogout = {
-                    viewModel.logout()
+                    authViewModel.logout()
                     navController.navigate(Screen.Splash.route) {
                         popUpTo(0)
                     }
-                }
+                },
+                authViewModel = authViewModel,
+                jobViewmodel = jobManagementViewModel,
+                workerViewmodel = workerViewmodel,
+                navController = navController,
+                profileViewModel = profileViewModel
             )
         }
         composable(Screen.EmployerHome.route) {
             EmployerHomeScreen(
-                viewModel = viewModel,
+                viewModel = authViewModel,
+                jobViewmodel = jobManagementViewModel,
                 onLogout = {
-                    viewModel.logout()
+                    authViewModel.logout()
                     navController.navigate(Screen.Splash.route) {
                         popUpTo(0)
                     }
-                }
+                },
+                navController,
             )
         }
+
+        composable(Screen.JoblistScreen.route) {
+            JobsListScreen(
+                onEditJobClick = { jobId ->
+                    navController.navigate(Screen.EditJob.createRoute(jobId))
+                },
+            )
+        }
+        composable(Screen.AddPost.route) {
+            AddJobScreen(
+                navController = navController
+            )
+        }
+
+        composable(Screen.Nomzodlar.route) {
+            CandidatesScreen()
+        }
+
+
+
     }
 }

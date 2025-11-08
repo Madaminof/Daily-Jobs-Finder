@@ -79,4 +79,24 @@ dependencies {
 
     implementation("androidx.compose.material:material-icons-extended")
     implementation("com.google.accompanist:accompanist-systemuicontroller:0.34.0")
+
+    // Retrofit va Networking
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
+    implementation("com.squareup.retrofit2:converter-gson:2.9.0")
+    implementation("com.squareup.okhttp3:okhttp:4.11.0")
+    implementation("com.squareup.okhttp3:logging-interceptor:4.11.0")
+
+    implementation("com.airbnb.android:lottie-compose:6.0.0") // Lottie for Compose
+
+    implementation ("androidx.room:room-runtime:2.6.1")
+
+    // Kotlin Coroutines support
+    // Optional - Testing Room
+    testImplementation ("androidx.room:room-testing:2.6.1")
+    kapt("androidx.room:room-compiler:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+
+    implementation("io.coil-kt:coil-compose:2.6.0")
+
+
 }

@@ -50,7 +50,8 @@ fun EmployerBottomNavBar(
                     indicatorColor = MaterialTheme.colorScheme.onSecondaryContainer,
                     unselectedIconColor = Color.Gray,
                     unselectedTextColor = Color.Gray
-                )
+                ),
+                alwaysShowLabel = false
             )
         }
     }

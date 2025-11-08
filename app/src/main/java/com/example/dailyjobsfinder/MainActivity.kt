@@ -9,6 +9,9 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.core.view.WindowCompat
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.navigation.compose.rememberNavController
+import com.example.dailyjobsfinder.presentation.HomeScreen.EmployerHomescreen.Profile.EmployerProfileViewModel
+import com.example.dailyjobsfinder.presentation.HomeScreen.WorkerHomescreen.WorkerViewmodel.WorkerViewmodel
+import com.example.dailyjobsfinder.presentation.JobPostViewmodel.JobManagementViewModel
 import com.example.dailyjobsfinder.presentation.authScreens.AuthViewmodel.AuthViewModel
 import com.example.dailyjobsfinder.presentation.navGraph.NavGraph
 import com.example.dailyjobsfinder.ui.theme.DailyJobsFinderTheme
@@ -37,9 +40,25 @@ class MainActivity : ComponentActivity() {
                 }
 
                 val navController = rememberNavController()
-                val viewModel: AuthViewModel = hiltViewModel()
+                val authviewModel: AuthViewModel = hiltViewModel()
+                val jobViewmodel: JobManagementViewModel = hiltViewModel()
+                val workerviewmodel: WorkerViewmodel = hiltViewModel()
+                val profileViewModel: EmployerProfileViewModel = hiltViewModel()
 
-                NavGraph(navController, viewModel = viewModel)
+
+
+
+
+
+
+
+                NavGraph(
+                    navController,
+                    authViewModel = authviewModel,
+                    jobManagementViewModel = jobViewmodel,
+                    workerViewmodel = workerviewmodel,
+                    profileViewModel = profileViewModel
+                )
             }
         }
     }

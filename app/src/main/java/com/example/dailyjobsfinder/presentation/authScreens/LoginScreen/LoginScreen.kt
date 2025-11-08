@@ -209,10 +209,6 @@ fun LoginForm(
     }
 }
 
-
-/**
- * Parolni unutish qismi.
- */
 @Composable
 fun ForgotPasswordSection() {
     Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
@@ -227,11 +223,6 @@ fun ForgotPasswordSection() {
     }
 }
 
-
-/**
- * "Don't Have Account? Sign up" qismi.
- * (Bu funksiya SignUp paketidan import qilinishi mumkin, ammo to'liqlik uchun bu yerda saqlandi)
- */
 @Composable
 fun DoNotHaveAccountSection(onNavigateToSignUp: () -> Unit) {
     Row(

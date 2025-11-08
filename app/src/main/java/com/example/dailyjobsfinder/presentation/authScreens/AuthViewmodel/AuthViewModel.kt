@@ -35,6 +35,7 @@ class AuthViewModel @Inject constructor(
     val currentRole: StateFlow<String?> = _currentRole.asStateFlow()
 
     val isUserLoggedIn: Flow<Boolean> = _currentRole.map { role ->
+        // Ro'l va foydalanuvchi mavjudligini tekshiramiz
         !role.isNullOrEmpty() && auth.currentUser != null && auth.currentUser?.isEmailVerified == true
     }
 
@@ -46,8 +47,14 @@ class AuthViewModel @Inject constructor(
 
     fun loadUserRole() {
         viewModelScope.launch {
-            val role = userPreferences.getRole()
-            _currentRole.value = role
+            val uid = auth.currentUser?.uid // 👈 UID ni olamiz
+            if (uid != null) {
+                // Faqat hozirgi tizimga kirgan foydalanuvchi rolni o'qiydi
+                val role = userPreferences.getRole(uid)
+                _currentRole.value = role
+            } else {
+                _currentRole.value = null
+            }
         }
     }
 
@@ -62,7 +69,9 @@ class AuthViewModel @Inject constructor(
                 auth.createUserWithEmailAndPassword(email, password).await()
                 auth.currentUser?.sendEmailVerification()?.await()
 
-                userPreferences.saveRole(role)
+                val uid = auth.currentUser?.uid ?: throw IllegalStateException("Ro'yxatdan o'tish muvaffaqiyatsiz tugadi (UID topilmadi)")
+
+                userPreferences.saveRole(uid, role)
 
                 _currentRole.value = role
 
@@ -70,7 +79,7 @@ class AuthViewModel @Inject constructor(
 
                 _state.value = _state.value.copy(isLoading = false)
             } catch (e: Exception) {
-
+                // ... (Xatolikni boshqarish logikasi)
                 val errorMessage = if (e is com.google.firebase.auth.FirebaseAuthUserCollisionException) {
                     "Bu email bilan foydalanuvchi allaqachon ro‘yxatdan o‘tgan!"
                 } else {
@@ -81,7 +90,6 @@ class AuthViewModel @Inject constructor(
             }
         }
     }
-
 
     fun login(email: String, password: String,context: Context, onSuccess: (String) -> Unit) {
         viewModelScope.launch {
@@ -95,16 +103,19 @@ class AuthViewModel @Inject constructor(
                         !user.isEmailVerified -> {
                             _state.value = AuthState(errorMessage = "Email hali tasdiqlanmagan. Iltimos, emailingizni tekshiring!", isLoading = false)
                             auth.signOut()
-                            userPreferences.clearRole()
+                            user.uid?.let { userPreferences.clearRole(it) }
                         }
                         else -> {
-                            val role = userPreferences.getRole()
+                            val uid = user.uid ?: throw IllegalStateException("Kirish muvaffaqiyatsiz (UID topilmadi)")
+
+                            val role = userPreferences.getRole(uid)
+
                             if (role != null) {
                                 _currentRole.value = role
                                 onSuccess(role)
                                 _state.value = _state.value.copy(isLoading = false)
                             } else {
-                                _state.value = AuthState(errorMessage = "Role ma'lumot topilmadi!", isLoading = false)
+                                _state.value = AuthState(errorMessage = "Role ma'lumot topilmadi! Iltimos, qayta ro'yxatdan o'ting.", isLoading = false)
                             }
                         }
                     }
@@ -112,7 +123,6 @@ class AuthViewModel @Inject constructor(
                     _state.value = AuthState(errorMessage = "Kirishda xatolik! Foydalanuvchi topilmadi.", isLoading = false)
                 }
             } catch (e: Exception) {
-
                 val errorMessage = when (e) {
                     is com.google.firebase.auth.FirebaseAuthInvalidUserException -> "Bunday foydalanuvchi mavjud emas. Iltimos, ro‘yxatdan o‘ting."
                     is com.google.firebase.auth.FirebaseAuthInvalidCredentialsException -> "Email yoki parol noto‘g‘ri!"
@@ -125,9 +135,9 @@ class AuthViewModel @Inject constructor(
     }
 
     fun logout() {
-        auth.signOut()
         viewModelScope.launch {
             _currentRole.value = null
         }
+        auth.signOut()
     }
 }
