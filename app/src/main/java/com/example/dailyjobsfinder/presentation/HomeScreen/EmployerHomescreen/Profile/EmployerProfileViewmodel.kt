@@ -15,7 +15,7 @@ import javax.inject.Inject
 @HiltViewModel
 class EmployerProfileViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
-    val authRepository: AuthRepositoryImpl
+    authRepository: AuthRepositoryImpl,
 ) : ViewModel() {
 
     val currentUid1 = authRepository.currentUser?.uid
@@ -25,6 +25,7 @@ class EmployerProfileViewModel @Inject constructor(
     init {
         loadProfileFromRoom()
     }
+
     private fun loadProfileFromRoom() {
         viewModelScope.launch {
             try {
