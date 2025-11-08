@@ -1,9 +1,8 @@
 package com.example.dailyjobsfinder.di
 
-import com.example.dailyjobsfinder.data.Network.JobService
+import com.example.dailyjobsfinder.data.network.JobApiService
 import com.example.dailyjobsfinder.data.repository.JobRepositoryImpl
 import com.example.dailyjobsfinder.domain.repository.JobRepository
-import dagger.Binds
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -41,12 +40,12 @@ object NetworkModule {
     }
     @Provides
     @Singleton
-    fun provideJobService(retrofit: Retrofit): JobService =
-        retrofit.create(JobService::class.java)
+    fun provideJobService(retrofit: Retrofit): JobApiService =
+        retrofit.create(JobApiService::class.java)
 
     @Provides
     @Singleton
-    fun provideJobRepository(api: JobService): JobRepository =
+    fun provideJobRepository(api: JobApiService): JobRepository =
         JobRepositoryImpl(api)
 
 

@@ -10,7 +10,7 @@ class ProfileRepositoryImpl @Inject constructor(
 ) : ProfileRepository {
 
     override suspend fun saveProfile(uid: String, companyName: String, photoUrl: String?) {
-        val profile = EmployerProfileEntity(uid = uid, companyName = companyName, photoUrl = photoUrl)
+        val profile = EmployerProfileEntity(uid = uid, companyName = companyName, photoUrl = photoUrl, sbcjsbc = "scs")
         employerProfileDao.insertProfile(profile)
     }
 

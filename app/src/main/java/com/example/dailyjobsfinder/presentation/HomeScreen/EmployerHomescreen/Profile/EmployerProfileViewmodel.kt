@@ -16,13 +16,9 @@ import javax.inject.Inject
 class EmployerProfileViewModel @Inject constructor(
     private val profileRepository: ProfileRepository,
     val authRepository: AuthRepositoryImpl
-
 ) : ViewModel() {
 
     val currentUid1 = authRepository.currentUser?.uid
-
-
-
     private val _profile = MutableStateFlow<EmployerProfileEntity?>(null)
     val profile: StateFlow<EmployerProfileEntity?> = _profile
 

@@ -9,5 +9,5 @@ data class EmployerProfileEntity(
     val uid: String,
     val companyName: String? = null,
     val photoUrl: String? = null,
-
+    val sbcjsbc:String
 )

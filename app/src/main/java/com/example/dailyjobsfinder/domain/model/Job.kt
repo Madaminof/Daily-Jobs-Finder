@@ -13,7 +13,7 @@ data class Job(
     val description: String? = null,
     val postedAt: String = "",
     val connection: String,
-    val jobType: String = "Vaqtincha",
+    val jobType: String = "Vaqtincha", // hard coded
 ){
     val postedAtSortTime: Long
         get() = this.postedAt.toJobPostSortTime()

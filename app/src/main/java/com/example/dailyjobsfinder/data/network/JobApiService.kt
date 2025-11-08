@@ -1,10 +1,10 @@
-package com.example.dailyjobsfinder.data.Network
+package com.example.dailyjobsfinder.data.network
 
 import com.example.dailyjobsfinder.domain.model.Job
 import com.example.dailyjobsfinder.domain.model.JobResponse
 import retrofit2.http.*
 
-interface JobService {
+interface JobApiService {
 
     @POST("jobs/JobPosts")
     suspend fun postJob(@Body job: Job): JobResponse

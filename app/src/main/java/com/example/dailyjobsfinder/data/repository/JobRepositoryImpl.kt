@@ -1,6 +1,6 @@
 package com.example.dailyjobsfinder.data.repository
 
-import com.example.dailyjobsfinder.data.Network.JobService
+import com.example.dailyjobsfinder.data.network.JobApiService
 import com.example.dailyjobsfinder.domain.model.Job
 import com.example.dailyjobsfinder.domain.model.JobResponse
 import com.example.dailyjobsfinder.domain.repository.JobRepository
@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.flow
 import javax.inject.Inject
 
 class JobRepositoryImpl @Inject constructor(
-    private val jobService: JobService,
+    private val jobService: JobApiService,
 ) : JobRepository {
 
     override suspend fun postJob(job: Job): JobResponse {
